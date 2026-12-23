@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daniel Ausín · Agentic AI portfolio</title>
+<meta name="description" content="Four agentic AI case studies in cybersecurity: bids, ISO 27001 and NIS2 compliance, CTEM and a board-level dashboard. Problem, architecture and result.">
+<link rel="canonical" href="https://danielausin.github.io/en/">
+<link rel="alternate" hreflang="es" href="https://danielausin.github.io/">
+<link rel="alternate" hreflang="en" href="https://danielausin.github.io/en/">
+<link rel="alternate" hreflang="x-default" href="https://danielausin.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://danielausin.github.io/en/">
+<meta property="og:title" content="Daniel Ausín · Agentic AI portfolio">
+<meta property="og:description" content="Four agentic AI case studies in cybersecurity: bids, ISO 27001 and NIS2 compliance, CTEM and a board-level dashboard. Problem, architecture and result.">
+<meta property="og:locale" content="en_GB">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<script src="../nav.js" defer></script>
+</head>
+<body id="inicio">
+<a class="skip" href="#ofertas">Skip to case studies</a>
+
+<div class="top"><div class="wrap">
+  <a class="brand" href="#inicio">Daniel Ausín</a>
+  <nav class="sections" aria-label="Sections"><a href="#ofertas">Bids</a><a href="#cumplimiento">Compliance</a><a href="#ctem">CTEM</a><a href="#direccion">Board</a><a href="#metodo">Approach</a><a class="wide" href="#contacto">Contact</a></nav>
+  <div class="lang" role="group" aria-label="Language"><a href="../" hreflang="es" lang="es" aria-label="Ver en español">ES</a><span aria-current="true">EN</span></div>
+</div></div>
+
+<main>
+<header class="hero">
+  <div>
+    <p class="who">Senior Pre-Sales Cybersecurity Architect</p>
+    <h1>Agentic AI for <span style="white-space:nowrap">pre-sales,</span> compliance and exposure management</h1>
+    <p class="lead">Over 20 years in cybersecurity, including more than 14 in pre-sales. I design AI agents for the problems I see at every client: bids that take days, costly compliance programmes and overstretched CTEM teams. Four case studies, each with its problem, architecture and result.</p>
+    <div class="kpis">
+      <a href="#ofertas"><div class="big">2 days → 3 h</div><span>to prepare a standard bid</span></a>
+      <a href="#ofertas"><div class="big">25% → 38%</div><span>bid win rate, same period</span></a>
+      <a href="#cumplimiento"><div class="big">800 → 320 h</div><span>ISO 27001 and NIS2 compliance effort</span></a>
+      <a href="#ctem"><div class="big">4 → 1 FTE</div><span>to run the CTEM service</span></a>
+    </div>
+  </div>
+  <div class="field" role="group" aria-label="Multi-agent architecture of the CTEM case">
+    <p class="cap">Multi-agent architecture of the CTEM case</p>
+    <div class="graph">
+      <div class="n coord det"><b>Coordinator</b><i>orchestrates the cycle and stores the state of each run</i></div>
+      <div class="spine"></div>
+      <div class="pair">
+        <div class="n det"><b>State management</b><i>assets and criticality</i></div>
+        <div class="n rsn"><b>Threat intelligence</b><i>campaigns, actors and TTPs</i></div>
+        <div class="n det"><b>Exposure data</b><i>CVEs and coverage gaps</i></div>
+        <div class="n rsn"><b>Threat hunting</b><i>hypotheses and queries</i></div>
+        <div class="n det"><b>Exposure prioritisation</b><i>remediation order</i></div>
+        <div class="n rsn"><b>Detection rules</b><i>SIEM and EDR rules</i></div>
+      </div>
+    </div>
+    <div class="key"><span>deterministic, critical</span><span class="r">reasoning, degrades gracefully</span></div>
+  </div>
+</header>
+
+<section class="band case" id="ofertas"><div class="wrap">
+  <h2>Bids: preparation time cut from 2 days to 3 hours</h2>
+  <div class="tag"><span class="m">Used in my day-to-day work</span><span>6 months · around 120 bids</span><span>Designed and built by me with Claude and Copilot</span></div>
+  <div class="cols">
+    <div>
+      <h3 class="lbl">Problem</h3>
+      <p>Every bid means reading the tender documents, checking each requirement against the service description, spotting the gaps and building the cost sheet. By hand, a standard bid took 2 days. A complex tender, with legal, financial and compliance requirements plus questionnaires, took 5 working days.</p>
+      <p>That pace capped us at 5 bids a week.</p>
+    </div>
+    <div>
+      <h3 class="lbl">Architecture</h3>
+      <ol class="steps"><li><b>Requirements analysis agent</b><span>reads the tender documents</span></li><li><b>Content drafting agent</b><span>writes the response</span></li><li><b>Client success criteria agent</b><span>assesses how the client is likely to score the bid</span></li></ol>
+      <p class="note">The system checks requirements against the service description, flags mismatches and risks, and delivers the bid strategy and cost sheet.</p>
+      <p class="note">Human review: a person validates and adjusts every output from every agent before the next step.</p>
+    </div>
+    <div class="res">
+      <h3 class="lbl">Result</h3>
+      <div class="big">2 days → 3 hours</div>
+      <p class="mute">per standard bid</p>
+      <div class="row"><div class="t"><span>Complex tender</span><b>5 → 3 days</b></div><div class="bar"><i style="width:60%"></i></div></div>
+      <div class="row"><div class="t"><span>Maximum weekly capacity</span><b>5 → 8 bids</b></div><div class="bar"><i style="width:100%"></i></div></div>
+      <div class="row"><div class="t"><span>Win rate</span><b>25% → 38%</b></div><div class="bar"><i style="width:38%"></i></div></div>
+      <p class="note">Capacity is the most we could handle, not actual volume. Win rate was measured over the same period; price and client also play a part.</p>
+    </div>
+  </div>
+  <nav class="step" aria-label="Between cases"><a href="#cumplimiento">Next: Compliance →</a></nav>
+</div></section>
+
+<section class="band case" id="cumplimiento"><div class="wrap">
+  <h2>ISO 27001 and NIS2 compliance with 60% less effort</h2>
+  <div class="tag"><span class="m">Live service</span><span>My role: advised on the build</span><span>My own prototypes use synthetic data</span></div>
+  <div class="cols">
+    <div>
+      <h3 class="lbl">Problem</h3>
+      <p>A compliance programme starts with a control-by-control gap analysis and a project plan to close each gap. It is expert, repetitive and expensive work: 800 hours of effort, with 4 weeks for the gap analysis alone.</p>
+    </div>
+    <div>
+      <h3 class="lbl">Architecture</h3>
+      <ol class="steps"><li><b>Standards baseline, no AI</b><span>ISO 27001 clauses and controls mapped to NIS2 articles using deterministic processing</span></li><li><b>A single gap analysis agent</b><span>with access to the client’s document repository and the evidence it holds</span></li><li><b>Remediation project plan</b><span>initiatives to close each gap</span></li></ol>
+      <div class="call">Design decision: the standards are prepared without AI, using deterministic rules, to cut token costs. AI is used only where judgement is needed: reading the client’s evidence.</div>
+    </div>
+    <div class="res">
+      <h3 class="lbl">Result</h3>
+      <div class="big">–60%</div>
+      <p class="mute">compliance effort</p>
+      <div class="row"><div class="t"><span>Before</span><b>800 hours</b></div><div class="bar"><i style="width:100%"></i></div></div>
+      <div class="row"><div class="t"><span>With agents</span><b>320 hours</b></div><div class="bar"><i style="width:40%"></i></div></div>
+      <div class="row"><div class="t"><span>Gap analysis</span><b>4 weeks → 1 week</b></div><div class="bar"><i style="width:25%"></i></div></div>
+      <p class="note">A related prototype of my own, not the live service: CyberRisk Manager, risk management with ISO 27002 and ENS (Spain’s National Security Framework) controls.</p>
+      <a class="btn" href="https://github.com/danielausin/cyberrisk">View code on GitHub</a>
+    </div>
+  </div>
+  <nav class="step" aria-label="Between cases"><a href="#ofertas">← Bids</a><a href="#ctem">Next: CTEM →</a></nav>
+</div></section>
+
+<section class="band case" id="ctem"><div class="wrap">
+  <h2>CTEM: remediation prioritised by real threats, with 1 FTE instead of 4</h2>
+  <div class="tag"><span class="m">Live service</span><span>My role: I lead the service and defined the agent requirements</span><span>My own prototypes use synthetic data</span></div>
+  <div class="cols">
+    <div>
+      <h3 class="lbl">Problem</h3>
+      <p>A list of vulnerabilities sorted by severity does not tell you what to fix first. You need to weigh security posture against business-critical assets, active campaigns targeting the sector, telemetry and detection coverage.</p>
+      <p>Doing this by hand kept 4 people busy.</p>
+      <div class="call">Design decision: I separated critical, deterministic workers (state and exposure data) from reasoning workers that can degrade gracefully (intelligence, hunting and rules).</div>
+    </div>
+    <div>
+      <h3 class="lbl">Architecture</h3>
+      <ol class="steps"><li><b>Data fabric</b><span>brings together the assets seen by EDR, vulnerability management, identity and SIEM/SOAR</span></li><li><b>Coordinator</b><span>orchestrates the cycle, holds the canonical state and routes validated JSON</span></li><li><b>State management</b><span>single source of truth for business lines, applications and assets, with inherent and residual criticality</span></li><li><b>Exposure data</b><span>matches campaign TTPs against assets: CVEs and coverage gaps</span></li><li class="r"><b>Threat intelligence</b><span>profiles active campaigns, threat actors, TTPs and targets in the sector</span></li><li class="r"><b>Threat hunting</b><span>generates hypotheses, queries live and historical telemetry, and flags compromised assets</span></li><li class="r"><b>Detection rules</b><span>drafts candidate SIEM and EDR rules for exploited techniques with no coverage</span></li><li><b>Exposure prioritisation</b><span>calculates the exposure matrix and ranks remediation actions</span></li></ol>
+    </div>
+    <div class="res">
+      <h3 class="lbl">Result</h3>
+      <div class="big">–75%</div>
+      <p class="mute">staffing needed to run the service</p>
+      <div class="row"><div class="t"><span>Before</span><b>4 FTE</b></div><div class="bar"><i style="width:100%"></i></div></div>
+      <div class="row"><div class="t"><span>With agents</span><b>1 FTE</b></div><div class="bar"><i style="width:25%"></i></div></div>
+      <p class="note">A related prototype of my own, not the live service: Risk Visualizer, which shows how risk spreads between assets.</p>
+      <a class="btn" href="https://github.com/danielausin/risk-visualizer">View code on GitHub</a>
+    </div>
+  </div>
+  <nav class="step" aria-label="Between cases"><a href="#cumplimiento">← Compliance</a><a href="#direccion">Next: Board →</a></nav>
+</div></section>
+
+<section class="band case" id="direccion"><div class="wrap">
+  <h2>Board dashboard: security posture in the language of the business</h2>
+  <div class="tag"><span class="m">Personal prototype</span><span>Synthetic data</span></div>
+  <div class="cols">
+    <div>
+      <h3 class="lbl">Problem</h3>
+      <p>Boards do not read vulnerability reports. They need a single view of how exposed the business is, what the SOC is doing, what an incident could cost and how the ISMS is maturing.</p>
+      <p>Role-based views, such as the strategic CISO view, with a conversational assistant and a financial agent.</p>
+    </div>
+    <div>
+      <h3 class="lbl">Architecture</h3>
+      <div class="mods"><div class="n"><b>Company profile</b><i>sector, countries, revenue by business line, action plan and budget impact</i></div><div class="n"><b>Exposure management</b><i>vulnerabilities, attack and defence surface, identities</i></div><div class="n"><b>SOC operations</b><i>monitoring, response and threat intelligence</i></div><div class="n"><b>Resilience</b><i>peer benchmarking and financial impact</i></div><div class="n"><b>ISMS maturity</b><i>security governance</i></div><div class="n"><b>Agents</b><i>conversational assistant and financial agent</i></div></div>
+      <p class="note">The financial agent builds on IBM’s cost-per-breached-record methodology and a calculator the client can adjust: brand impact, forensics, contractual penalties and regulatory fines.</p>
+    </div>
+    <div class="res">
+      <h3 class="lbl">Result</h3>
+      <div class="big">50+</div>
+      <p class="mute">client demos in one year</p>
+      <a class="btn" href="https://github.com/danielausin/cybersecurity-service-portal">View code on GitHub</a>
+      <p class="note">There is also a simpler version, in Spanish: <a href="https://github.com/danielausin/ciso-platform">CISO Platform</a>.</p>
+    </div>
+  </div>
+  <nav class="step" aria-label="Between cases"><a href="#ctem">← CTEM</a><a href="#metodo">Next: Approach →</a></nav>
+</div></section>
+
+<section class="band method" id="metodo"><div class="wrap">
+  <h2>Approach: learning by building</h2>
+  <div class="mgrid">
+    <div><div class="big">200+</div><p>agentic prototypes built in my own time: GRC, CTEM prioritisation and board dashboards.</p></div>
+    <div><h3>Tools</h3><p>Google AI Studio, Claude and Copilot.</p></div>
+    <div><h3>Data</h3><p>Prototypes are tested only with synthetic data, never with client data.</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer class="band" id="contacto"><div class="wrap">
+  <h2>Contact</h2>
+  <p style="margin:20px 0 28px"><a class="btn" href="https://www.linkedin.com/in/danielausin">LinkedIn</a><a class="btn" href="https://github.com/danielausin">GitHub</a></p>
+  <p>Bid, compliance and CTEM figures come from real use in professional settings; company and client names are withheld.</p>
+  <p><a href="#inicio">↑ Back to top</a></p>
+</div></footer>
+
+</body>
+</html>
