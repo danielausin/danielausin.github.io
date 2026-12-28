@@ -5,6 +5,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f4f5f0;color:#142e31;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main,nav{max-width:1160px;margin:auto;padding:0 24px}header{border-bottom:1px solid #d5ded7;background:#fff}nav,.row,.tabs,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{height:68px}a{color:#11665f;font-weight:650}nav a{text-decoration:none}nav b{font-size:19px;letter-spacing:-.7px}small,.tag{font:bold 12px/1.4 monospace;text-transform:uppercase;letter-spacing:1px;color:#367169}h1,h2,p{margin:0}h1{font-size:clamp(30px,4vw,48px);letter-spacing:-.045em;line-height:1.13;margin:9px 0 12px}h2{font-size:21px;letter-spacing:-.6px}p{color:#496261}.intro{margin:32px 0 22px}.tabs{justify-content:flex-start;gap:7px;margin-bottom:18px}button,input,select{font:inherit;color:inherit;border:1px solid #c6d4ce;border-radius:9px;background:white;padding:10px 14px;min-width:0}button,select{cursor:pointer}button{font-weight:600;font-size:14px}button:hover,button[aria-pressed=true]{background:#194743;color:white}button:last-child#print{margin-left:auto}article{padding:25px;border:1px solid #dbe3db;border-radius:19px;background:white}section,aside{display:grid;gap:16px;align-content:start}.layout{display:grid;grid-template-columns:1fr 1.08fr;gap:18px}.fields,.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}label,.pair{font-size:14px;font-weight:550;display:block}input,select{display:block;width:100%;margin-top:5px;font-weight:600;font-size:16px}input:invalid{border-color:#b33212}input[type=range]{accent-color:#147d70;margin:8px 0;padding:0}label.prob{margin-top:20px}output{float:right;color:#11665f;font-weight:800}.pair{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}.pair select{width:44%;font-size:14px;padding:8px}.score{color:#fff;background:#103d3c;border:none}.score p,.score small{color:#c1e0d9}.score h2{color:#d8f898;font-size:30px;margin:9px 0;line-height:1.15}.score[data-level="2"] h2{color:#ffdc95}.score[data-level="1"] h2{color:#ffb5a3}.stats{border-top:1px solid #46716a;padding-top:16px}.stats span{display:block;color:#c1e0d9;font-size:14px}.stats b{font-size:clamp(18px,2vw,25px)}.plot{display:grid;grid-template-columns:55px 1fr 104px;gap:12px;align-items:center;font-size:14px;margin:16px 0}.plot b{text-align:right}.plot div{height:13px;background:#eff3ef;border-radius:6px;overflow:hidden}.plot i{display:block;height:100%;background:#198576;border-radius:6px}.plot i.loss{background:#ce6347}.fine,details{font-size:14px;margin-top:14px}summary{cursor:pointer;font-weight:600}footer{margin:20px 0 30px;font-size:14px}#err{color:#a63619}#err:empty{display:none}
 @media(max-width:800px){.layout{grid-template-columns:1fr}main,nav{padding:0 14px}article{padding:18px}.fields{gap:10px}button:last-child#print{margin-left:0}nav b{font-size:16px}nav{font-size:14px}.pair select{width:48%}.intro{margin-top:20px}}
 @media print{header,.tabs,footer,input[type=range]{display:none}.layout{grid-template-columns:1fr 1fr}.score,.score *{color:black!important;background:white}article{padding:10px}*{break-inside:avoid}h1{font-size:23px}body{font-size:13px}}
+main>div>article{margin-top:16px}textarea{width:100%;margin:12px 0;padding:14px;font:15px/1.5 system-ui;border:1px solid #aebfba;border-radius:9px;resize:vertical;color:inherit}.group{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:12px;padding:14px 0;border-bottom:1px solid #dfe5df;align-items:end}.group p{grid-column:1/-1;overflow-wrap:anywhere}.group b{color:#11665f}.group label{min-width:0}main>div>article>label{margin-top:14px}main>div>article>button{margin:12px 8px 0 0;background:#125c52;color:white}button:disabled{opacity:.5;cursor:default}#brief{white-space:pre-wrap;overflow-wrap:anywhere}#brief p{margin:7px 0}#brief h3{margin:18px 0 6px}.score{overflow-wrap:anywhere}@media(max-width:730px){.group{grid-template-columns:1fr}}@media print{*{break-inside:auto}main>.intro,main>.layout,main>.tabs,main>div>article:not(:last-child),footer{display:none!important}#brief p{break-inside:avoid}#brief h3{break-after:avoid}}
 </style>
 <header><nav><a id="back"></a><b>Bid Intelligence</b><a id="lang"></a></nav></header>
 <main><div class="intro"><small id="case"></small><h1></h1><p id="lead"></p></div>
@@ -53,12 +54,13 @@ function update(){
  const value=n=>(gross*n-bid*100)/100
  const failed=gates.filter(e=>e.selectedIndex===2),pending=gates.filter(e=>e.selectedIndex===1)
  const reason=failed.length?failed:pending,items=reason.map(e=>e.parentElement.firstChild.textContent).join(', ')
- let level=!ok?0:failed.length||value(p)<=0?1:pending.length?2:3
+ const decision=assess(ok,failed,pending,value(p)),level=decision.level
  $('.score').dataset.level=level
  write('.score h2',t(['Datos incompletos','Descartar','Presentarse con condiciones','Presentarse'],['Incomplete data','No bid','Conditional bid','Bid'])[level])
- write('.score p',!ok?t('Corrige los campos para continuar.','Correct the inputs to continue.'):failed.length?t('Requisito incumplido: ','Failed requirement: ')+items:value(p)<=0?t('La oportunidad no cubre el coste de preventa en términos esperados.','Expected gross profit does not cover bid costs.'):pending.length?t('Antes de presentar, confirma lo siguiente: ','Confirm before submitting: ')+items:t('Se cumplen los requisitos y el valor esperado es positivo.','All requirements are met and expected value is positive.'))
+ write('.score p',decision.reason)
  const results=[eur(value(p)),fmt(gross/price*100)+' %',eur(bid),gross>0&&bid<=gross?fmt(100*bid/gross,3)+' %':t('Inalcanzable','Unreachable')]
  stats.forEach((s,i)=>s.textContent=ok?results[i]:'—')
+ reportNow(decision)
  const plot=$('.plot');plot.replaceChildren()
  if(!ok)return
  const probs=[...new Set([5,20,35,60,p])].sort((a,b)=>a-b),max=Math.max(1,...probs.map(n=>Math.abs(value(n))))
@@ -70,6 +72,210 @@ function choose(i){
  update()
 }
 t(['Caso base','Equipo confirmado','Precio ajustado','Imprimir / PDF'],['Base case','Team confirmed','Price pressure','Print / PDF']).forEach((s,i)=>{buttons[i].textContent=s;buttons[i].onclick=()=>i===3?print():choose(i)})
+
+const panel=add($('main'),'div')
+$('footer').before(panel)
+function card(name){let a=add(panel,'article');add(a,'h2',name);return a}
+function note(a,s){let e=add(a,'p',s);e.className='fine';return e}
+function action(a,s,fn){let e=add(a,'button',s);e.onclick=fn;return e}
+function field(a,title,val){let l=add(a,'label',title),e=add(l,'input');e.value=val;e.maxLength=300;return e}
+function menu(a,title,labels,i=0){let s=add(add(a,'label',title),'select');labels.forEach(x=>add(s,'option',x));s.selectedIndex=i;return s}
+function group(a){let d=add(a,'div');d.className='group';return d}
+const intake=card(t('03   ·   Analizar pliego','03   ·   Analyse tender'))
+note(intake,t('PDF con texto, DOCX o TXT UTF-8 · 8 MB máximo. También puedes pegar el texto. El análisis se ejecuta en el navegador mediante reglas en español e inglés. PDF.js se carga desde jsDelivr solo al abrir PDF. Sin OCR.','Text PDF, DOCX or UTF-8 TXT · 8 MB max. You can also paste text. Local English and Spanish rules. PDF.js loads from jsDelivr only for PDF files. No OCR.'))
+const docname=field(intake,t('Oportunidad','Opportunity'),t('Soporte TI · 12 sedes','IT support · 12 sites'))
+let file=add(intake,'input');file.type='file';file.accept='.txt,.docx,.pdf';file.setAttribute('aria-label',t('Cargar pliego','Upload tender'))
+let source=add(intake,'textarea');source.setAttribute('aria-label',t('Texto del pliego','Tender text'));source.rows=6
+const sample=t('El adjudicatario deberá prestar soporte 24 × 7 a doce sedes.\nSe exige acreditar dos contratos similares.\nEl plazo máximo de respuesta será de 30 minutos.\nSe aplicará una penalización del 2 % por cada incumplimiento del SLA.\nEl cliente podrá prorrogar el contrato sin revisión de precios.','The supplier must provide 24/7 support to twelve sites.\nTwo comparable contracts are required.\nResponse time shall not exceed 30 minutes.\nA penalty of 2% applies to each SLA breach.\nThe client may extend the contract without a price adjustment.')
+let dirty=false,loading=false,origin='',warning='',partial=false
+let run=action(intake,t('Analizar texto','Analyse text'),()=>analyse(source.value,t('Texto pegado','Pasted text')))
+action(intake,t('Cargar ejemplo','Load example'),()=>{if(!loading)analyse(sample,t('Ejemplo','Sample'))})
+const msg=note(intake,'');msg.role='status'
+const matrix=card(t('04   ·   Matriz de cumplimiento','04   ·   Compliance matrix'))
+const summary=note(matrix,'')
+const reqBox=add(matrix,'div')
+const manual=field(matrix,t('Añadir requisito no detectado','Add a missed requirement'),'')
+action(matrix,t('Añadir requisito','Add requirement'),()=>{if(manual.value.trim()){req(manual.value.trim(),t('Manual','Manual'));manual.value='';update()}})
+const risks=card(t('05   ·   Riesgos contractuales','05   ·   Contract risks'))
+note(risks,t('Las coincidencias son indicios. Comprueba el contexto, las excepciones y los anexos con el responsable contractual.','Matches are review prompts. Check context, exceptions and annexes with the contract owner.'))
+const riskBox=add(risks,'div')
+const extraRisk=field(risks,t('Otra cláusula de riesgo','Additional risk clause'),'')
+action(risks,t('Añadir riesgo','Add risk'),()=>{if(extraRisk.value.trim()){risk(extraRisk.value.trim(),'Manual',t('Revisión adicional','Additional review'));extraRisk.value='';update()}})
+const cap=card(t('06   ·   Capacidad operativa mensual','06   ·   Monthly delivery capacity'))
+note(cap,t('Horas netas disponibles después de otros contratos. Un excedente en un perfil no cubre automáticamente otro. Comprueba aparte los turnos y certificaciones.','Net hours available after existing commitments. Surplus hours cannot automatically cover another role. Check shifts and certifications separately.'))
+let roles=[]
+function role(name,demand,avail){
+ let d=group(cap),n=field(d,t('Perfil','Role'),name),h=field(d,t('Horas necesarias','Hours required'),demand),a=field(d,t('Horas disponibles','Hours available'),avail)
+ for(let e of [h,a])Object.assign(e,{type:'number',min:0,max:100000,step:1,required:true})
+ let out=add(d,'b');roles.push({n,h,a,out})
+}
+role(t('Soporte','Support'),480,500);role(t('Ingeniería','Engineering'),120,120);role(t('Coordinación','Coordination'),40,48)
+action(cap,t('Añadir perfil','Add role'),()=>{role('',0,0);update()})
+let report=card(t('07   ·   Informe para el comité','07   ·   Committee report'))
+action(report,t('Descargar informe TXT','Download report'),()=>{if(!ready)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([brief.innerText],{type:'text/plain;charset=utf-8'}));a.download='Bid-Intelligence.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)})
+action(report,t('Imprimir / PDF','Print / PDF'),()=>print())
+let brief=add(report,'div');brief.id='brief'
+const states=t(['Pendiente','Cumple','No cumple','No aplica'],['Pending','Met','Failed','Not applicable'])
+let requirements=[],alerts=[],ready=false
+function req(text,ref){
+ let d=group(reqBox);add(d,'p','R'+(requirements.length+1)+' · '+ref+' · '+text)
+ let type=menu(d,t('Carácter','Type'),t(['Obligatorio','Valorable'],['Mandatory','Scored']),/valorar|deseable|preferred|optional/i.test(text)?1:0)
+ let s=menu(d,t('Estado','Status'),states),ev=field(d,t('Evidencia o motivo','Evidence or reason'),'')
+ requirements.push({text,ref,type,s,ev})
+}
+function risk(text,ref,theme){
+ let d=group(riskBox);add(d,'p','C'+(alerts.length+1)+' · '+ref+' · '+theme+' — '+text)
+ let s=menu(d,t('Tratamiento','Treatment'),t(['Revisar','Mitigado','Aceptado','Bloqueante','No aplica'],['Review','Mitigated','Accepted','Blocking','Not applicable']))
+ let owner=field(d,t('Responsable','Owner'),''),ev=field(d,t('Acción o justificación','Action or reason'),'')
+ alerts.push({text,ref,theme,s,owner,ev})
+}
+const rules=[
+ [/penali|sanci[oó]|multas?|penalt|liquidated damages/i,t('Cuantificar penalizaciones y topes','Quantify penalties and caps')],
+ [/responsabilidad|indemni|liabilit/i,t('Revisar límites de responsabilidad','Review liability limits')],
+ [/pr[oó]rrog|renova|terminaci|resoluci[oó]n anticipada|rescisi|renewal|extend the contract|termination/i,t('Comprobar salida y renovación','Check exit and renewal terms')],
+ [/revisi[oó]n de precios|precio fijo|pago|cobro|payment|price adjustment|fixed price/i,t('Revisar cobro e indexación','Review payment and indexation')],
+ [/SLA|nivel de servicio|tiempo de respuesta|plazo m[aá]ximo|response time|service level/i,t('Validar tiempos de servicio','Validate service commitments')],
+ [/subcontrata|confidencial|protecci[oó]n de datos|propiedad intelectual|subcontract|confidential|data protection|intellectual property/i,t('Revisar restricciones y derechos','Review restrictions and rights')]]
+function analyse(raw,name,notice=''){
+ if(loading)return
+ if(!raw.trim()||raw.length>500000){msg.textContent=t('Introduce entre 1 y 500.000 caracteres.','Enter 1 to 500,000 characters.');return}
+ if((requirements.some(x=>x.ev.value||x.s.selectedIndex)||alerts.some(x=>x.ev.value||x.owner.value||x.s.selectedIndex)||requirements.some(x=>x.ref==='Manual')||alerts.some(x=>x.ref==='Manual'))&&!confirm(t('¿Reemplazar la matriz y las revisiones actuales?','Replace the matrix and existing reviews?')))return
+ origin=name;write('#case',origin+' · '+t('Revisión de oferta','Bid review'));dirty=false;partial=false;source.value=raw;warning=notice;requirements=[];alerts=[];reqBox.replaceChildren();riskBox.replaceChildren()
+ let page=''
+ for(const [i,line] of raw.split(/\r?\n/).entries()){
+ if(/^--- PDF \d+ ---$/.test(line)){page=line.split(' ')[2];continue}
+ let ref=(page?'p. '+page+' · ':'')+'L'+(i+1)
+ for(let part of line.split(/(?<=[.!?;])\s+/)){
+ let text=part.trim();if(!text)continue
+ if(requirements.length+alerts.length>=180){partial=true;break}
+ if(/deber[áa]|obligatori|requisito|exig|acreditar|se requiere|se valorar|plazo m[aá]ximo|garantizar|m[ií]nimo|habr[áa] de|must\b|shall\b|required|mandatory|minimum|preferred/i.test(text))req(text,ref)
+ let labels=rules.filter(([re])=>re.test(text)).map(x=>x[1])
+ if(labels.length)risk(text,ref,labels.join(' / '))
+ }
+ if(partial)break
+ }
+ if(partial)warning+=t(' Análisis parcial por límite de filas. Divide el documento.',' Partial analysis due to row limit. Split the document.')
+ msg.textContent=origin+' · '+raw.length+t(' caracteres. ',' characters. ')+warning+t(' Revisa también los apartados no detectados.',' Also review unmatched sections.')
+ if(!alerts.length)note(riskBox,t('Sin coincidencias automáticas. Revisa manualmente.','No automatic matches. Review manually.'))
+ update()
+}
+source.oninput=()=>{dirty=true;msg.textContent=t('Texto modificado. Vuelve a analizarlo.','Text changed. Analyse again.')}
+
+async function extract(file){
+ if(file.size>8000000)throw Error()
+ let bytes=await file.arrayBuffer()
+ if(/\.txt$/i.test(file.name))return [new TextDecoder('utf-8',{fatal:true}).decode(bytes)]
+ if(/\.pdf$/i.test(file.name)){
+ const base='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/'
+ const lib=await import(base+'pdf.min.mjs')
+ lib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.mjs'
+ let doc=await lib.getDocument({data:bytes,isEvalSupported:false,useSystemFonts:true}).promise
+ try{
+ if(doc.numPages>120)throw Error()
+ let str='',empty=[]
+ for(let i=1;i<=doc.numPages;i++){
+ const page=await doc.getPage(i),items=(await page.getTextContent()).items
+ let raw=items.map(x=>x.str||'').join(' ').replace(/\s+/g,' ').trim()
+ if(!raw)empty.push(i)
+ str+='--- PDF '+i+' ---\n'+raw+'\n'
+ if(str.length>500000)throw Error()
+ }
+ if(empty.length===doc.numPages)throw Error()
+ return [str,empty.length?t('Páginas sin texto: ','Pages without text: ')+empty.join(', '):'']
+ }finally{await doc.destroy()}
+ }
+ if(!/\.docx$/i.test(file.name))throw Error()
+ const dv=new DataView(bytes),u=i=>dv.getUint16(i,true),v=i=>dv.getUint32(i,true)
+ let end=bytes.byteLength-22
+ while(end>=0&&v(end)!==0x06054b50)end--
+ if(end<0)throw Error()
+ let pos=v(end+16)
+ for(let i=0;i<u(end+10);i++){
+ let len=u(pos+28)
+ if(v(pos)!==0x02014b50)throw Error()
+ if(new TextDecoder().decode(bytes.slice(pos+46,pos+46+len))==='word/document.xml'){
+ let start=v(pos+42),offset=start+30+u(start+26)+u(start+28),size=v(pos+20)
+ if(offset+size>bytes.byteLength||v(pos+24)>8000000||![0,8].includes(u(pos+10)))throw Error()
+ let stream=new Blob([bytes.slice(offset,offset+size)]).stream()
+ if(u(pos+10)===8)stream=stream.pipeThrough(new DecompressionStream('deflate-raw'))
+ let reader=stream.getReader(),chunks=[],total=0
+ while(true){let {done,value}=await reader.read();if(done)break;total+=value.length;if(total>8000000){await reader.cancel();throw Error()}chunks.push(value)}
+ let xml=await new Blob(chunks).text()
+ if(/<!DOCTYPE/i.test(xml))throw Error()
+ let documentXML=new DOMParser().parseFromString(xml,'application/xml')
+ if(documentXML.querySelector('parsererror'))throw Error()
+ return [[...documentXML.getElementsByTagNameNS('*','p')].map(p=>[...p.getElementsByTagNameNS('*','t')].map(n=>n.textContent).join('')).join('\n'),t('Solo cuerpo del documento.','Document body only.')]
+ }
+ pos+=46+len+u(pos+30)+u(pos+32)
+ }
+ throw Error()
+}
+file.onchange=async()=>{
+ const selected=file.files[0];if(!selected)return
+ loading=file.disabled=run.disabled=source.disabled=true;msg.textContent=t('Leyendo…','Reading…');update()
+ try{
+ let [text,notice]=await extract(selected);loading=false
+ if(!text.trim()||text.length>500000)throw Error()
+ msg.textContent=t('Análisis anterior conservado.','Previous analysis retained.')
+ analyse(text,selected.name,notice)
+ }catch{msg.textContent=t('No se pudo analizar el archivo. Prueba con texto pegado o TXT UTF-8. Máximo 120 páginas PDF y 500.000 caracteres. Se mantiene el análisis anterior.','Could not analyse file. Paste text or use UTF-8 TXT. Up to 120 PDF pages and 500,000 characters. Previous analysis retained.')}
+ finally{loading=file.disabled=run.disabled=source.disabled=false;file.value='';update()}
+}
+function assess(ok,failed,pending,ev){
+ let no=failed.map(e=>e.parentElement.firstChild.textContent),todo=pending.map(e=>e.parentElement.firstChild.textContent)
+ let incomplete=dirty||loading||!ok||!docname.value.trim()
+ if(ev<=0)no.push(t('Valor esperado no positivo','Non-positive expected value'))
+ if(!requirements.length)todo.push(t('Validar requisitos del pliego','Verify tender requirements'))
+ if(partial||warning.startsWith('Pages')||warning.startsWith('Páginas'))todo.push(t('Revisar contenido no extraído','Check missing content'))
+ 
+ requirements.forEach((r,i)=>{
+ let name='R'+(i+1)
+ if(r.type.selectedIndex===0&&r.s.selectedIndex===2)no.push(name)
+ else if(!r.s.selectedIndex||!r.ev.value.trim())todo.push(name)
+ })
+ alerts.forEach((r,i)=>{
+ if(r.s.selectedIndex===3)no.push('C'+(i+1))
+ else if(!r.s.selectedIndex||!r.ev.value.trim()||!r.owner.value.trim())todo.push('C'+(i+1))
+ })
+ roles.forEach(r=>{
+ let gap=r.a.valueAsNumber-r.h.valueAsNumber
+ if(!r.a.validity.valid||!r.h.validity.valid||!r.n.value.trim()){incomplete=true;r.out.textContent='—';return}
+ r.out.textContent=(gap>=0?'+':'')+gap+' h'
+ if(gap<0)todo.push(r.n.value+' ('+gap+' h)')
+ })
+ if(!roles.some(r=>r.h.valueAsNumber>0))todo.push(t('Estimar horas','Estimate hours'))
+ summary.textContent=requirements.length+t(' requisitos · ',' requirements · ')+alerts.length+t(' riesgos · ',' risks · ')+t('Indica evidencia para cada requisito y responsable y acción para cada riesgo.','Record evidence for each requirement and an owner and action for each risk.')
+ let level=incomplete?0:no.length?1:todo.length?2:3
+ return {level,reason:incomplete?t('Revisa los campos y analiza el texto actualizado.','Check inputs and analyse the current text.'):no.length?t('Bloqueos: ','Blocked by: ')+no.join(', '):todo.length?t('Pendiente: ','Pending: ')+todo.slice(0,7).join(', ')+(todo.length>7?' …':''):t('Revisión completada con valor esperado positivo.','Review complete with positive expected value.'),todo,no}
+}
+function reportNow(a){
+ ready=!!a.level
+ $('#print').disabled=!ready
+ report.querySelectorAll('button').forEach(e=>e.disabled=!ready)
+ brief.replaceChildren()
+ if(!ready){brief.textContent=a.reason;return}
+ const line=s=>add(brief,'p',s),title=s=>add(brief,'h3',s)
+ title(docname.value+' · '+new Date().toLocaleDateString(en?'en-GB':'es-ES'))
+ line(origin+' '+warning);title($('.score h2').textContent);line(a.reason)
+ if(a.todo.length)line(t('Por resolver: ','To resolve: ')+a.todo.join(', '))
+ line(fields.map(e=>e.parentElement.firstChild.textContent+' '+e.value).join(' · ')+' · '+range.value+' %')
+ line(stats.map(e=>e.previousElementSibling.textContent+' '+e.textContent).join(' · '))
+ line($('details p').textContent)
+ title($('#checks h2').textContent)
+ gates.forEach(e=>line(e.parentElement.firstChild.textContent+' · '+e.value))
+ title(cap.firstChild.textContent)
+ roles.forEach(r=>line(r.n.value+' · '+r.h.value+t(' h necesarias / ',' h needed / ')+r.a.value+t(' h disponibles · ',' h available · ')+r.out.textContent))
+ for(let [list,box,prefix] of [[requirements,matrix,'R'],[alerts,risks,'C']]){
+ title(box.firstChild.textContent+' ('+list.length+')')
+ list.forEach((r,i)=>line([prefix+(i+1),r.ref,r.theme||r.type.value,r.text,r.s.value,r.owner?.value,r.ev.value].filter(Boolean).join(' · ')))
+ }
+ line(t('Informe orientativo. Verificar el pliego completo, anexos y costes antes de decidir.','Decision support only. Verify the full tender, annexes and costs before deciding.'))
+}
+write('#lead',t('Valores iniciales ficticios. Prueba un escenario económico, analiza el pliego y revisa el informe al final. Los escenarios solo cambian la economía y los tres controles iniciales.','Fictional defaults. Test a pricing scenario, analyse a tender and review the report below. Scenarios only change economics and the three initial checks.'))
+write('#case',t('Bid Intelligence   /   Comité de ofertas','Bid Intelligence   /   Bid committee'))
+write('#checks h2',t('02   ·   Controles internos de soporte TI','02   ·   Internal IT support checks'))
+write('footer span',t('Sesión local · Descarga el informe antes de salir o cambiar de idioma','Local session · Download before leaving or switching language'))
 document.addEventListener('input',()=>choose(-1))
+analyse(sample,t('Ejemplo','Sample'))
 choose(0)
 </script></html>
