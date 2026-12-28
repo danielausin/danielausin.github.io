@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bid Intelligence · Daniel Ausín</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f0;color:#142e31;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main,nav{max-width:1160px;margin:auto;padding:0 24px}header{border-bottom:1px solid #d5ded7;background:#fff}nav,.row,.tabs,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{height:68px}a{color:#11665f;font-weight:650}nav a{text-decoration:none}nav b{font-size:19px;letter-spacing:-.7px}small,.tag{font:bold 12px/1.4 monospace;text-transform:uppercase;letter-spacing:1px;color:#367169}h1,h2,p{margin:0}h1{font-size:clamp(30px,4vw,48px);letter-spacing:-.045em;line-height:1.13;margin:9px 0 12px}h2{font-size:21px;letter-spacing:-.6px}p{color:#496261}.intro{margin:32px 0 22px}.tabs{justify-content:flex-start;gap:7px;margin-bottom:18px}button,input,select{font:inherit;color:inherit;border:1px solid #c6d4ce;border-radius:9px;background:white;padding:10px 14px;min-width:0}button,select{cursor:pointer}button{font-weight:600;font-size:14px}button:hover,button[aria-pressed=true]{background:#194743;color:white}button:last-child#print{margin-left:auto}article{padding:25px;border:1px solid #dbe3db;border-radius:19px;background:white}section,aside{display:grid;gap:16px;align-content:start}.layout{display:grid;grid-template-columns:1fr 1.08fr;gap:18px}.fields,.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}label,.pair{font-size:14px;font-weight:550;display:block}input,select{display:block;width:100%;margin-top:5px;font-weight:600;font-size:16px}input:invalid{border-color:#b33212}input[type=range]{accent-color:#147d70;margin:8px 0;padding:0}label.prob{margin-top:20px}output{float:right;color:#11665f;font-weight:800}.pair{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}.pair select{width:44%;font-size:14px;padding:8px}.score{color:#fff;background:#103d3c;border:none}.score p,.score small{color:#c1e0d9}.score h2{color:#d8f898;font-size:30px;margin:9px 0;line-height:1.15}.score[data-level="2"] h2{color:#ffdc95}.score[data-level="1"] h2{color:#ffb5a3}.stats{border-top:1px solid #46716a;padding-top:16px}.stats span{display:block;color:#c1e0d9;font-size:14px}.stats b{font-size:clamp(18px,2vw,25px)}.plot{display:grid;grid-template-columns:55px 1fr 104px;gap:12px;align-items:center;font-size:14px;margin:16px 0}.plot b{text-align:right}.plot div{height:13px;background:#eff3ef;border-radius:6px;overflow:hidden}.plot i{display:block;height:100%;background:#198576;border-radius:6px}.plot i.loss{background:#ce6347}.fine,details{font-size:14px;margin-top:14px}summary{cursor:pointer;font-weight:600}footer{margin:20px 0 30px;font-size:14px}#err{color:#a63619}#err:empty{display:none}
+@media(max-width:800px){.layout{grid-template-columns:1fr}main,nav{padding:0 14px}article{padding:18px}.fields{gap:10px}button:last-child#print{margin-left:0}nav b{font-size:16px}nav{font-size:14px}.pair select{width:48%}.intro{margin-top:20px}}
+@media print{header,.tabs,footer,input[type=range]{display:none}.layout{grid-template-columns:1fr 1fr}.score,.score *{color:black!important;background:white}article{padding:10px}*{break-inside:avoid}h1{font-size:23px}body{font-size:13px}}
+</style>
+<header><nav><a id="back"></a><b>Bid Intelligence</b><a id="lang"></a></nav></header>
+<main><div class="intro"><small id="case"></small><h1></h1><p id="lead"></p></div>
+<div class="tabs"><button></button><button></button><button></button><button id="print"></button></div>
+<div class="layout"><section><article><h2 id="costs"></h2><div class="fields"></div><label class="prob"><output></output><span></span><input type="range" min="0" max="100" step="1"></label><p id="err" role="alert"></p></article>
+<article id="checks"><h2></h2></article></section>
+<aside aria-live="polite"><article class="score"><small></small><h2></h2><p></p><div class="stats"></div></article>
+<article><h2 id="risk"></h2><p class="fine" id="caption"></p><div class="plot"></div><details><summary></summary><p class="fine"></p></details></article></aside></div>
+<footer><span></span><a href="https://www.linkedin.com/in/danielausin" target="_blank" rel="noopener noreferrer"></a></footer></main>
+<script>
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const en=new URLSearchParams(location.search).get('lang')==='en', t=(a,b)=>en?b:a
+document.documentElement.lang=t('es','en')
+function write(q,s){$(q).textContent=s}
+function add(parent,tag,s=''){const e=document.createElement(tag);e.textContent=s;parent.append(e);return e}
+write('#back',t('← Ofertas','← Bids'));$('#back').href=t('../#ofertas','../en/#ofertas')
+write('#lang',t('English','Español'));$('#lang').href=t('?lang=en','?lang=es')
+write('#case',t('Caso ficticio  /  Soporte TI para 12 sedes','Sample case  /  IT support for 12 sites'))
+write('h1',t('¿Compensa presentar esta oferta?','Is this contract worth bidding for?'))
+write('#lead',t('Compara tres escenarios de un contrato anual. Cambia las cifras y comprueba qué condiciones afectan a la decisión.','Compare three scenarios for a one-year contract. Adjust the figures and see what changes the decision.'))
+write('#costs',t('01   ·   Economía del contrato','01   ·   Contract economics'))
+write('#checks h2',t('02   ·   Requisitos obligatorios','02   ·   Mandatory requirements'))
+write('.prob span',t('Probabilidad estimada de ganar','Estimated win probability'))
+write('.score small',t('Recomendación para el comité','Bid committee recommendation'))
+write('#risk',t('¿Y si cambia la probabilidad?','What if the odds change?'))
+write('#caption',t('Valor esperado a distintas probabilidades de ganar. Las barras representan la magnitud de la ganancia o pérdida.','Expected value at different win probabilities. Bar length represents the size of the gain or loss.'))
+write('summary',t('Cómo se calcula la decisión','How the decision works'))
+write('details p',t('Valor esperado = probabilidad × (precio − ejecución) − preparación. La preparación se paga incluso si pierdes. El margen bruto excluye la preparación. Se descarta si el valor esperado no es positivo o hay un requisito incumplido. Los requisitos pendientes condicionan la oferta. Los costes de guardia deben incluirse en ejecución. La probabilidad la decides tú.','Expected value = probability × (price − delivery cost) − bid cost. Bid costs apply even when you lose. Gross margin excludes bid costs. Non-positive expected value or any failed requirement means no bid. Pending requirements make the bid conditional. Include on-call costs in delivery. You supply the probability.'))
+write('footer span',t('Simulación local · Sin envío de datos · Decisión final humana','Local simulation · No data sent · Human decision'))
+write('footer a',t('Comenta tu caso con Daniel en LinkedIn ↗','Discuss your case with Daniel on LinkedIn ↗'))
+const fields=t(['Precio anual (€)','Ejecución anual (€)','Horas de preventa','Coste por hora (€)'],['Annual price (€)','Annual delivery (€)','Bid team hours','Hourly cost (€)']).map((s,i)=>{
+ let e=add(add($('.fields'),'label',s),'input');Object.assign(e,{type:'number',min:i?0:1,max:[1e9,1e9,100000,10000][i],step:1,required:true});return e})
+const gates=t(['Cobertura 24 × 7','Equipo disponible al inicio','Referencias exigidas'],['24/7 coverage','Team ready at launch','Required references']).map(s=>{
+ let l=add($('#checks'),'label',s);l.className='pair';let sel=add(l,'select')
+ t(['Confirmado','Pendiente','Incumplido'],['Met','Pending','Failed']).forEach(x=>add(sel,'option',x));return sel})
+const stats=t(['Valor esperado','Margen bruto','Preparar la oferta','Probabilidad de equilibrio'],['Expected value','Gross margin','Bid cost','Break-even probability']).map(s=>{let d=add($('.stats'),'div');add(d,'span',s);return add(d,'b')})
+const examples=[[850000,680000,160,75,35,1,0,0],[850000,650000,120,75,55,0,0,0],[780000,755000,220,75,20,1,1,0]]
+const range=$('input[type=range]'), buttons=all('button')
+const fmt=(n,d=2)=>n.toLocaleString(t('es-ES','en-GB'),{maximumFractionDigits:d}),eur=n=>fmt(n)+' €'
+function update(){
+ const ok=fields.every(e=>e.validity.valid)
+ write('output',range.value+' %')
+ write('#err',ok?'':t('Revisa los importes. Usa enteros sin separadores y un precio mayor que cero.','Check amounts. Use whole numbers without separators and a positive price.'))
+ $('#print').disabled=!ok
+ const [price,cost,hours,rate]=fields.map(e=>e.valueAsNumber), gross=price-cost,bid=hours*rate,p=+range.value
+ const value=n=>(gross*n-bid*100)/100
+ const failed=gates.filter(e=>e.selectedIndex===2),pending=gates.filter(e=>e.selectedIndex===1)
+ const reason=failed.length?failed:pending,items=reason.map(e=>e.parentElement.firstChild.textContent).join(', ')
+ let level=!ok?0:failed.length||value(p)<=0?1:pending.length?2:3
+ $('.score').dataset.level=level
+ write('.score h2',t(['Datos incompletos','Descartar','Presentarse con condiciones','Presentarse'],['Incomplete data','No bid','Conditional bid','Bid'])[level])
+ write('.score p',!ok?t('Corrige los campos para continuar.','Correct the inputs to continue.'):failed.length?t('Requisito incumplido: ','Failed requirement: ')+items:value(p)<=0?t('La oportunidad no cubre el coste de preventa en términos esperados.','Expected gross profit does not cover bid costs.'):pending.length?t('Antes de presentar, confirma lo siguiente: ','Confirm before submitting: ')+items:t('Se cumplen los requisitos y el valor esperado es positivo.','All requirements are met and expected value is positive.'))
+ const results=[eur(value(p)),fmt(gross/price*100)+' %',eur(bid),gross>0&&bid<=gross?fmt(100*bid/gross,3)+' %':t('Inalcanzable','Unreachable')]
+ stats.forEach((s,i)=>s.textContent=ok?results[i]:'—')
+ const plot=$('.plot');plot.replaceChildren()
+ if(!ok)return
+ const probs=[...new Set([5,20,35,60,p])].sort((a,b)=>a-b),max=Math.max(1,...probs.map(n=>Math.abs(value(n))))
+ for(const n of probs){let v=value(n);add(plot,'span',n+' %');let bar=add(add(plot,'div'),'i');bar.style.width=Math.abs(v)/max*100+'%';if(v<0)bar.className='loss';add(plot,'b',eur(v))}
+}
+function choose(i){
+ buttons.slice(0,3).forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+ if(i>=0){let a=examples[i];fields.forEach((e,j)=>e.value=a[j]);range.value=a[4];gates.forEach((e,j)=>e.selectedIndex=a[j+5])}
+ update()
+}
+t(['Caso base','Equipo confirmado','Precio ajustado','Imprimir / PDF'],['Base case','Team confirmed','Price pressure','Print / PDF']).forEach((s,i)=>{buttons[i].textContent=s;buttons[i].onclick=()=>i===3?print():choose(i)})
+document.addEventListener('input',()=>choose(-1))
+choose(0)
+</script></html>
