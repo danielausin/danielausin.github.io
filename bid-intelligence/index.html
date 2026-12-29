@@ -140,6 +140,9 @@ const rules=[
  [/revisi[oó]n de precios|precio fijo|pago|cobro|payment|price adjustment|fixed price/i,t('Revisar cobro e indexación','Review payment and indexation')],
  [/SLA|nivel de servicio|tiempo de respuesta|plazo m[aá]ximo|response time|service level/i,t('Validar tiempos de servicio','Validate service commitments')],
  [/subcontrata|confidencial|protecci[oó]n de datos|propiedad intelectual|subcontract|confidential|data protection|intellectual property/i,t('Revisar restricciones y derechos','Review restrictions and rights')]]
+function isRequirement(text){
+ return /\bdebe(?:n|r[áa]n?)?(?![a-záéíóúñ])|ser[áa] necesario|obligatori|requisito|exig|acreditar|se requiere|se valorar|plazo m[aá]ximo|garantizar|m[ií]nimo|habr[áa] de|must\b|shall\b|required|mandatory|minimum|preferred|optional|deseable/i.test(text)
+}
 function analyse(raw,name,notice=''){
  if(loading)return
  if(!raw.trim()||raw.length>500000){msg.textContent=t('Introduce entre 1 y 500.000 caracteres.','Enter 1 to 500,000 characters.');return}
@@ -160,7 +163,7 @@ function analyse(raw,name,notice=''){
  for(let part of line.split(/(?<=[.!?;])\s+/)){
  let text=part.trim();if(!text)continue
  if(requirements.length+alerts.length>=180){partial=true;break}
- if(/\bdebe(?:n|r[áa]n?)\b|ser[áa] necesario|obligatori|requisito|exig|acreditar|se requiere|se valorar|plazo m[aá]ximo|garantizar|m[ií]nimo|habr[áa] de|must\b|shall\b|required|mandatory|minimum|preferred|optional|deseable/i.test(text))req(text,ref)
+ if(isRequirement(text))req(text,ref)
  let labels=rules.filter(([re])=>re.test(text)).map(x=>x[1])
  if(labels.length)risk(text,ref,labels.join(' / '))
  }
@@ -340,7 +343,7 @@ function filters(box,index){
  })
  controls.forEach((b,i)=>{b.textContent=names[i]+' · '+counts[i];b.setAttribute('aria-pressed',mode===codes[i])})
  links[index].textContent=label+' '+counts[3]+'/'+list.length
- status.textContent=shown+t(' visibles · El informe incluye todas las filas.',' visible · The report includes all rows.')
+ status.textContent=t('Filas visibles · ','Visible rows · ')+shown+t(' · El informe incluye todas las filas.',' · The report includes all rows.')
  }
 }
 document.addEventListener('focusout',e=>{if(e.target.closest('.group'))setTimeout(refresh,0)})
