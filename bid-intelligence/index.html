@@ -6,6 +6,7 @@
 @media(max-width:800px){.layout{grid-template-columns:1fr}main,nav{padding:0 14px}article{padding:18px}.fields{gap:10px}button:last-child#print{margin-left:0}nav b{font-size:16px}nav{font-size:14px}.pair select{width:48%}.intro{margin-top:20px}}
 @media print{header,.tabs,footer,input[type=range]{display:none}.layout{grid-template-columns:1fr 1fr}.score,.score *{color:black!important;background:white}article{padding:10px}*{break-inside:avoid}h1{font-size:23px}body{font-size:13px}}
 main>div>article{margin-top:16px}textarea{width:100%;margin:12px 0;padding:14px;font:15px/1.5 system-ui;border:1px solid #aebfba;border-radius:9px;resize:vertical;color:inherit}.group{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:12px;padding:14px 0;border-bottom:1px solid #dfe5df;align-items:end}.group p{grid-column:1/-1;overflow-wrap:anywhere}.group b{color:#11665f}.group label{min-width:0}main>div>article>label{margin-top:14px}main>div>article>button{margin:12px 8px 0 0;background:#125c52;color:white}button:disabled{opacity:.5;cursor:default}#brief{white-space:pre-wrap;overflow-wrap:anywhere}#brief p{margin:7px 0}#brief h3{margin:18px 0 6px}.score{overflow-wrap:anywhere}@media(max-width:730px){.group{grid-template-columns:1fr}}@media print{*{break-inside:auto}main>.intro,main>.layout,main>.tabs,main>div>article:not(:last-child),footer{display:none!important}#brief p{break-inside:avoid}#brief h3{break-after:avoid}}
+[id],.group{scroll-margin-top:78px}.rail{display:flex;position:sticky;top:0;z-index:5;overflow:auto;background:#103d39;border-radius:12px;margin:0 0 18px;padding:5px;gap:3px}.rail a{white-space:nowrap;color:white;text-decoration:none;padding:10px;font-size:14px;border-radius:8px}.rail a:hover,.rail a:focus{background:#28635e}.rail a:last-child{margin-left:auto;background:#d6f5de;color:#123c34}.compare{background:#e5f4ec}.compare p{margin:10px 0;white-space:pre-line}.compare button,.filters button{margin:4px 5px 4px 0}.group[hidden]{display:none!important}.group[data-state="2"]{border-left:4px solid #bc4128;padding-left:12px}.group[data-state="1"]{border-left:4px solid #be8418;padding-left:12px}.filters{margin:12px 0}.filters input{width:100%}.filters p{font-weight:600;font-size:14px}.group:focus{outline:3px solid #198576}@media print{.rail{display:none!important}}
 </style>
 <header><nav><a id="back"></a><b>Bid Intelligence</b><a id="lang"></a></nav></header>
 <main><div class="intro"><small id="case"></small><h1></h1><p id="lead"></p></div>
@@ -60,6 +61,8 @@ function update(){
  write('.score p',decision.reason)
  const results=[eur(value(p)),fmt(gross/price*100)+' %',eur(bid),gross>0&&bid<=gross?fmt(100*bid/gross,3)+' %':t('Inalcanzable','Unreachable')]
  stats.forEach((s,i)=>s.textContent=ok?results[i]:'—')
+ compareNow(ok,price,cost,hours,rate,p)
+ refresh()
  reportNow(decision)
  const plot=$('.plot');plot.replaceChildren()
  if(!ok)return
@@ -68,10 +71,10 @@ function update(){
 }
 function choose(i){
  buttons.slice(0,3).forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
- if(i>=0){let a=examples[i];fields.forEach((e,j)=>e.value=a[j]);range.value=a[4];gates.forEach((e,j)=>e.selectedIndex=a[j+5])}
+ if(i>=0){let a=examples[i];fields.forEach((e,j)=>e.value=a[j]);range.value=a[4];}
  update()
 }
-t(['Caso base','Equipo confirmado','Precio ajustado','Imprimir / PDF'],['Base case','Team confirmed','Price pressure','Print / PDF']).forEach((s,i)=>{buttons[i].textContent=s;buttons[i].onclick=()=>i===3?print():choose(i)})
+t(['Caso base','Menor coste','Precio ajustado','Imprimir / PDF'],['Base case','Lower cost','Price pressure','Print / PDF']).forEach((s,i)=>{buttons[i].textContent=s;buttons[i].onclick=()=>i===3?print():choose(i)})
 
 const panel=add($('main'),'div')
 $('footer').before(panel)
@@ -95,12 +98,12 @@ const matrix=card(t('04   ·   Matriz de cumplimiento','04   ·   Compliance mat
 const summary=note(matrix,'')
 const reqBox=add(matrix,'div')
 const manual=field(matrix,t('Añadir requisito no detectado','Add a missed requirement'),'')
-action(matrix,t('Añadir requisito','Add requirement'),()=>{if(manual.value.trim()){req(manual.value.trim(),t('Manual','Manual'));manual.value='';update()}})
+action(matrix,t('Añadir requisito','Add requirement'),()=>{if(manual.value.trim()){resetFilters[0]();req(manual.value.trim(),t('Manual','Manual'));manual.value='';update()}})
 const risks=card(t('05   ·   Riesgos contractuales','05   ·   Contract risks'))
 note(risks,t('Las coincidencias son indicios. Comprueba el contexto, las excepciones y los anexos con el responsable contractual.','Matches are review prompts. Check context, exceptions and annexes with the contract owner.'))
 const riskBox=add(risks,'div')
 const extraRisk=field(risks,t('Otra cláusula de riesgo','Additional risk clause'),'')
-action(risks,t('Añadir riesgo','Add risk'),()=>{if(extraRisk.value.trim()){risk(extraRisk.value.trim(),'Manual',t('Revisión adicional','Additional review'));extraRisk.value='';update()}})
+action(risks,t('Añadir riesgo','Add risk'),()=>{if(extraRisk.value.trim()){resetFilters[1]();risk(extraRisk.value.trim(),'Manual',t('Revisión adicional','Additional review'));extraRisk.value='';update()}})
 const cap=card(t('06   ·   Capacidad operativa mensual','06   ·   Monthly delivery capacity'))
 note(cap,t('Horas netas disponibles después de otros contratos. Un excedente en un perfil no cubre automáticamente otro. Comprueba aparte los turnos y certificaciones.','Net hours available after existing commitments. Surplus hours cannot automatically cover another role. Check shifts and certifications separately.'))
 let roles=[]
@@ -108,6 +111,7 @@ function role(name,demand,avail){
  let d=group(cap),n=field(d,t('Perfil','Role'),name),h=field(d,t('Horas necesarias','Hours required'),demand),a=field(d,t('Horas disponibles','Hours available'),avail)
  for(let e of [h,a])Object.assign(e,{type:'number',min:0,max:100000,step:1,required:true})
  let out=add(d,'b');roles.push({n,h,a,out})
+ action(d,t('Eliminar perfil','Remove role'),()=>{if(confirm(t('¿Eliminar este perfil?','Remove this role?'))){roles=roles.filter(r=>r.n!==n);d.remove();update()}})
 }
 role(t('Soporte','Support'),480,500);role(t('Ingeniería','Engineering'),120,120);role(t('Coordinación','Coordination'),40,48)
 action(cap,t('Añadir perfil','Add role'),()=>{role('',0,0);update()})
@@ -121,13 +125,13 @@ function req(text,ref){
  let d=group(reqBox);add(d,'p','R'+(requirements.length+1)+' · '+ref+' · '+text)
  let type=menu(d,t('Carácter','Type'),t(['Obligatorio','Valorable'],['Mandatory','Scored']),/valorar|deseable|preferred|optional/i.test(text)?1:0)
  let s=menu(d,t('Estado','Status'),states),ev=field(d,t('Evidencia o motivo','Evidence or reason'),'')
- requirements.push({text,ref,type,s,ev})
+ requirements.push({d,text,ref,type,s,ev})
 }
 function risk(text,ref,theme){
  let d=group(riskBox);add(d,'p','C'+(alerts.length+1)+' · '+ref+' · '+theme+' — '+text)
  let s=menu(d,t('Tratamiento','Treatment'),t(['Revisar','Mitigado','Aceptado','Bloqueante','No aplica'],['Review','Mitigated','Accepted','Blocking','Not applicable']))
  let owner=field(d,t('Responsable','Owner'),''),ev=field(d,t('Acción o justificación','Action or reason'),'')
- alerts.push({text,ref,theme,s,owner,ev})
+ alerts.push({d,text,ref,theme,s,owner,ev})
 }
 const rules=[
  [/penali|sanci[oó]|multas?|penalt|liquidated damages/i,t('Cuantificar penalizaciones y topes','Quantify penalties and caps')],
@@ -140,6 +144,14 @@ function analyse(raw,name,notice=''){
  if(loading)return
  if(!raw.trim()||raw.length>500000){msg.textContent=t('Introduce entre 1 y 500.000 caracteres.','Enter 1 to 500,000 characters.');return}
  if((requirements.some(x=>x.ev.value||x.s.selectedIndex)||alerts.some(x=>x.ev.value||x.owner.value||x.s.selectedIndex)||requirements.some(x=>x.ref==='Manual')||alerts.some(x=>x.ref==='Manual'))&&!confirm(t('¿Reemplazar la matriz y las revisiones actuales?','Replace the matrix and existing reviews?')))return
+ resetFilters.forEach(fn=>fn())
+ baseline=null
+ if(origin&&raw!==sample){
+ docname.value=name===t('Texto pegado','Pasted text')?(docname.value===t('Soporte TI · 12 sedes','IT support · 12 sites')?'':docname.value):name.slice(0,300)
+ gates.forEach(e=>e.selectedIndex=1)
+ notice+=' '+t('Comprueba los importes y la capacidad heredados de la sesión.','Check pricing and capacity carried over from this session.')
+ }
+ if(raw===sample)docname.value=t('Soporte TI · 12 sedes','IT support · 12 sites')
  origin=name;write('#case',origin+' · '+t('Revisión de oferta','Bid review'));dirty=false;partial=false;source.value=raw;warning=notice;requirements=[];alerts=[];reqBox.replaceChildren();riskBox.replaceChildren()
  let page=''
  for(const [i,line] of raw.split(/\r?\n/).entries()){
@@ -148,7 +160,7 @@ function analyse(raw,name,notice=''){
  for(let part of line.split(/(?<=[.!?;])\s+/)){
  let text=part.trim();if(!text)continue
  if(requirements.length+alerts.length>=180){partial=true;break}
- if(/deber[áa]|obligatori|requisito|exig|acreditar|se requiere|se valorar|plazo m[aá]ximo|garantizar|m[ií]nimo|habr[áa] de|must\b|shall\b|required|mandatory|minimum|preferred/i.test(text))req(text,ref)
+ if(/\bdebe(?:n|r[áa]n?)\b|ser[áa] necesario|obligatori|requisito|exig|acreditar|se requiere|se valorar|plazo m[aá]ximo|garantizar|m[ií]nimo|habr[áa] de|must\b|shall\b|required|mandatory|minimum|preferred|optional|deseable/i.test(text))req(text,ref)
  let labels=rules.filter(([re])=>re.test(text)).map(x=>x[1])
  if(labels.length)risk(text,ref,labels.join(' / '))
  }
@@ -230,12 +242,12 @@ function assess(ok,failed,pending,ev){
  
  requirements.forEach((r,i)=>{
  let name='R'+(i+1)
- if(r.type.selectedIndex===0&&r.s.selectedIndex===2)no.push(name)
- else if(!r.s.selectedIndex||!r.ev.value.trim())todo.push(name)
+ if(state(r)===2)no.push(name)
+ else if(state(r)===1)todo.push(name)
  })
  alerts.forEach((r,i)=>{
- if(r.s.selectedIndex===3)no.push('C'+(i+1))
- else if(!r.s.selectedIndex||!r.ev.value.trim()||!r.owner.value.trim())todo.push('C'+(i+1))
+ if(state(r)===2)no.push('C'+(i+1))
+ else if(state(r)===1)todo.push('C'+(i+1))
  })
  roles.forEach(r=>{
  let gap=r.a.valueAsNumber-r.h.valueAsNumber
@@ -246,7 +258,7 @@ function assess(ok,failed,pending,ev){
  if(!roles.some(r=>r.h.valueAsNumber>0))todo.push(t('Estimar horas','Estimate hours'))
  summary.textContent=requirements.length+t(' requisitos · ',' requirements · ')+alerts.length+t(' riesgos · ',' risks · ')+t('Indica evidencia para cada requisito y responsable y acción para cada riesgo.','Record evidence for each requirement and an owner and action for each risk.')
  let level=incomplete?0:no.length?1:todo.length?2:3
- return {level,reason:incomplete?t('Revisa los campos y analiza el texto actualizado.','Check inputs and analyse the current text.'):no.length?t('Bloqueos: ','Blocked by: ')+no.join(', '):todo.length?t('Pendiente: ','Pending: ')+todo.slice(0,7).join(', ')+(todo.length>7?' …':''):t('Revisión completada con valor esperado positivo.','Review complete with positive expected value.'),todo,no}
+ return {level,reason:incomplete?t('Comprueba el nombre de la oportunidad, los campos y el análisis del texto.','Check the opportunity name, fields and current text analysis.'):no.length?t('Bloqueos: ','Blocked by: ')+no.join(', '):todo.length?t('Pendiente: ','Pending: ')+todo.slice(0,7).join(', ')+(todo.length>7?' …':''):t('Revisión completada con valor esperado positivo.','Review complete with positive expected value.'),todo,no}
 }
 function reportNow(a){
  ready=!!a.level
@@ -260,6 +272,7 @@ function reportNow(a){
  if(a.todo.length)line(t('Por resolver: ','To resolve: ')+a.todo.join(', '))
  line(fields.map(e=>e.parentElement.firstChild.textContent+' '+e.value).join(' · ')+' · '+range.value+' %')
  line(stats.map(e=>e.previousElementSibling.textContent+' '+e.textContent).join(' · '))
+ line(comparison.textContent)
  line($('details p').textContent)
  title($('#checks h2').textContent)
  gates.forEach(e=>line(e.parentElement.firstChild.textContent+' · '+e.value))
@@ -271,11 +284,74 @@ function reportNow(a){
  }
  line(t('Informe orientativo. Verificar el pliego completo, anexos y costes antes de decidir.','Decision support only. Verify the full tender, annexes and costs before deciding.'))
 }
-write('#lead',t('Valores iniciales ficticios. Prueba un escenario económico, analiza el pliego y revisa el informe al final. Los escenarios solo cambian la economía y los tres controles iniciales.','Fictional defaults. Test a pricing scenario, analyse a tender and review the report below. Scenarios only change economics and the three initial checks.'))
+write('#lead',t('Valores iniciales ficticios. Prueba un escenario económico, analiza el pliego y revisa el informe al final. Los escenarios conservan tus controles y revisiones.','Fictional defaults. Test a pricing scenario, analyse a tender and review the report below. Pricing scenarios preserve your checks and reviews.'))
 write('#case',t('Bid Intelligence   /   Comité de ofertas','Bid Intelligence   /   Bid committee'))
 write('#checks h2',t('02   ·   Controles internos de soporte TI','02   ·   Internal IT support checks'))
 write('footer span',t('Sesión local · Descarga el informe antes de salir o cambiar de idioma','Local session · Download before leaving or switching language'))
-document.addEventListener('input',()=>choose(-1))
+
+const rail=add($('main'),'div');rail.className='rail';$('.tabs').before(rail)
+const links=[$('.tabs'),$('#checks'),intake,matrix,risks,cap,report].map((el,i)=>{
+ const a=add(rail,'a',t(['Economía','Controles','Pliego','Requisitos','Riesgos','Capacidad','Informe ↗'],['Pricing','Checks','Tender','Requirements','Risks','Capacity','Report ↗'])[i])
+ el.id||='step'+i;a.href='#'+el.id;return a
+})
+let baseline=null
+const cmp=add($('aside'),'article');cmp.className='compare';$('.score').after(cmp)
+add(cmp,'h2',t('Sensibilidad del precio','Price sensitivity'))
+const comparison=add(cmp,'p')
+const pin=action(cmp,t('Fijar referencia','Set baseline'),()=>{baseline=[...fields,range].map(e=>+e.value);update()})
+const restore=action(cmp,t('Restaurar cifras','Restore figures'),()=>{[...fields,range].forEach((e,i)=>e.value=baseline[i]);choose(-1)})
+function metrics(price,cost,hours,rate,p){
+ const bid=hours*rate
+ return {ev:((price-cost)*p-100*bid)/100,margin:100*(price-cost)/price,min:p>0?cost+Math.floor(bid*100/p)+1:null}
+}
+function compareNow(ok,...values){
+ pin.disabled=!ok;restore.disabled=!baseline
+ if(!ok){comparison.textContent='—';return}
+ const m=metrics(...values),signed=n=>(n>0?'+':'')+fmt(n)
+ let lines=[t('Precio mínimo para un valor esperado positivo al ','Minimum price for positive expected value at ')+values[4]+' % → '+(m.min===null?t('Inalcanzable','Unreachable'):eur(m.min))]
+ if(m.min!==null)lines.push((values[0]>=m.min?t('Descuento disponible · ','Discount available · '):t('Subida necesaria · ','Increase needed · '))+eur(Math.abs(values[0]-m.min)))
+ if(baseline){
+ const b=metrics(...baseline)
+ lines.push(t('Referencia · Precio ','Baseline · Price ')+eur(baseline[0])+' · '+baseline[4]+' % · '+t('VE ','EV ')+eur(b.ev),
+ t('Variación de valor esperado ','Expected value change ')+signed(m.ev-b.ev)+' € · '+t('Margen ','Margin ')+signed(m.margin-b.margin)+' pp')
+ }
+ comparison.textContent=lines.join('\n')
+}
+function state(r){
+ if(r.type?r.type.selectedIndex===0&&r.s.selectedIndex===2:r.s.selectedIndex===3)return 2
+ return !r.s.selectedIndex||!r.ev.value.trim()||(r.owner&&!r.owner.value.trim())?1:0
+}
+const resetFilters=[]
+function filters(box,index){
+ const wrap=add(box.parentElement,'div');wrap.className='filters';box.before(wrap)
+ const search=add(wrap,'input');search.type='search';search.placeholder=t('Buscar por texto, referencia o evidencia','Search text, reference or evidence');search.setAttribute('aria-label',links[index].textContent+' · '+search.placeholder)
+ let mode=-1;resetFilters.push(()=>{mode=-1;search.value=""})
+ const names=t(['Todos','Pendientes','Bloqueos','Revisados'],['All','Pending','Blocked','Reviewed']),codes=[-1,1,2,0]
+ const controls=codes.map(c=>action(wrap,'',()=>{mode=c;refresh()}))
+ const status=add(wrap,'p'),label=links[index].textContent
+ search.oninput=()=>refresh()
+ return list=>{
+ let counts=[list.length,0,0,0],shown=0
+ const q=search.value.trim().toLowerCase()
+ list.forEach((r,i)=>{
+ const st=state(r);counts[codes.indexOf(st)]++;r.d.dataset.state=st
+ r.d.hidden=!r.d.contains(document.activeElement)&&((mode!==-1&&mode!==st)||![r.d.firstChild.textContent,r.owner?.value,r.ev.value].join(' ').toLowerCase().includes(q))
+ if(!r.d.hidden)shown++
+ })
+ controls.forEach((b,i)=>{b.textContent=names[i]+' · '+counts[i];b.setAttribute('aria-pressed',mode===codes[i])})
+ links[index].textContent=label+' '+counts[3]+'/'+list.length
+ status.textContent=shown+t(' visibles · El informe incluye todas las filas.',' visible · The report includes all rows.')
+ }
+}
+document.addEventListener('focusout',e=>{if(e.target.closest('.group'))setTimeout(refresh,0)})
+const showReq=filters(reqBox,3),showRisk=filters(riskBox,4)
+function refresh(){showReq(requirements);showRisk(alerts)}
+gates.forEach((e,j)=>e.selectedIndex=examples[0][j+5])
+document.addEventListener('input',e=>{
+ if(e.target.type==='search'||e.target===manual||e.target===extraRisk)return
+ if(fields.includes(e.target)||e.target===range)choose(-1)
+ else update()
+})
 analyse(sample,t('Ejemplo','Sample'))
 choose(0)
 </script></html>
